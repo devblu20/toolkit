@@ -5,7 +5,14 @@ import { Footer } from "@/components/shell/Footer";
 import { getListedTools } from "@/lib/registry";
 import { product } from "@/lib/config";
 
-export const metadata: Metadata = { title: { default: product.name, template: `%s | ${product.name}` }, description: "A growing library of useful tools for documents, data, writing, and the web." };
+const description = "A growing library of useful tools for documents, data, writing, and the web.";
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.PUBLIC_WEB_URL || "http://localhost:3000"),
+  title: { default: product.name, template: `%s | ${product.name}` },
+  description,
+  openGraph: { title: product.name, description, siteName: product.name, type: "website" },
+  twitter: { card: "summary_large_image", title: product.name, description },
+};
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
