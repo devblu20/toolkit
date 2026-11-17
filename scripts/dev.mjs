@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startCleanupScheduler } from "./cleanup-scheduler.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const api = join(root, "apps", "api");
@@ -57,6 +58,7 @@ const webEnv = {
 };
 const children = new Set();
 let stopping = false;
+let stopCleanup = () => {};
 
 function start(command, args, cwd, env) {
   const child = spawn(command, args, { cwd, env, stdio: "inherit" });
@@ -68,6 +70,7 @@ function start(command, args, cwd, env) {
 function stop(code) {
   if (stopping) return;
   stopping = true;
+  stopCleanup();
   for (const child of children) child.kill();
   process.exitCode = code;
 }
@@ -95,6 +98,10 @@ try {
     };
     serve(python, ["-m", "flask", "--app", "app", "run", "--host", "127.0.0.1", "--port", "5000"], api, apiEnv);
     serve(process.execPath, [next, "dev", "--webpack", "--hostname", "127.0.0.1", "--port", "3000"], web, webEnv);
+    stopCleanup = startCleanupScheduler(
+      () => run(python, ["cleanup.py"], api, apiEnv),
+      { onError: (error) => console.error(`File cleanup failed: ${error.message}`) },
+    );
   }
 } catch (error) {
   if (!stopping) console.error(error.message);
