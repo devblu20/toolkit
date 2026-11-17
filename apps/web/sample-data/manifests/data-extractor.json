@@ -15,5 +15,6 @@
   },
   "icon": "table",
   "popularity": 64,
-  "ui": "extractor"
+  "ui": "extractor",
+  "status": "preview"
 }
