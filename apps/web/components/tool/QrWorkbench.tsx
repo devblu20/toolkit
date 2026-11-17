@@ -46,7 +46,7 @@ export function QrWorkbench({ tool }: { tool: ToolManifest }) {
       </button>
       {!apiEnabled && <p className="notice">Connect the Toolkit API to use this tool.</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}
-      <p className="muted text-sm">The QR code opens the short link. Local preview links work while this Toolkit server is reachable.</p>
+      <p className="muted text-sm">The QR code opens the short link. Local short links work while this Toolkit server is reachable.</p>
     </form>
     <section className="card work-card min-w-0 space-y-4" aria-live="polite">
       <h2>Your QR code and link</h2>

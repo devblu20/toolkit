@@ -4,7 +4,7 @@ Date: 17 November 2026. Scope: repository, local Next.js/Flask application, live
 
 ## Summary
 
-**16 findings: 0 Blocker, 4 High, 7 Medium, 5 Low.** The TypeScript check, production web build, 65 API tests, fresh SQLite migration, and npm dependency audit passed. All 12 listed tools passed at least one live API happy path; five of six hidden PDF jobs passed. Word to PDF failed locally because LibreOffice is absent. The clearest user-facing failure is an oversized upload through the Next.js proxy returning HTTP 500 rather than the API's HTTP 413. Private hosted staging has not been verified.
+**17 findings: 0 Blocker, 4 High, 7 Medium, 6 Low.** The TypeScript check, production web build, 65 API tests, fresh SQLite migration, and npm dependency audit passed. All 12 listed tools passed at least one live API happy path; five of six hidden PDF jobs passed. Word to PDF failed locally because LibreOffice is absent. The clearest user-facing failure is an oversized upload through the Next.js proxy returning HTTP 500 rather than the API's HTTP 413. Private hosted staging has not been verified.
 
 ### Evidence and limits of testing
 
@@ -36,6 +36,8 @@ Date: 17 November 2026. Scope: repository, local Next.js/Flask application, live
 | D-14 | Low | Browser warnings | All pages | Next warns about `scroll-behavior: smooth` on `<html>` without `data-scroll-behavior="smooth"`; browser console also reported CSS preload timing warnings. No hydration mismatch was observed in this session. | Load the home page in development and inspect server/browser consoles. | `apps/web/app/globals.css:7`; `apps/web/app/layout.tsx:11-18` | Add the Next scroll attribute if smooth scrolling is intentional; inspect production preload behavior before treating the preload warning as a defect. | S |
 | D-15 | Low | SEO | Site shell | Metadata has title/description but no explicit Open Graph metadata or favicon asset in the app tree. Social previews and brand icon are therefore unverified/likely generic. | Inspect metadata and `apps/web/app` assets. | `apps/web/app/layout.tsx:8` | Add branded icon and Open Graph metadata/assets, then inspect rendered head/social preview. | S |
 | D-16 | Low | Maintainability | PDF/chat workbenches | `ToolWorkbench.tsx` still combines PDF run/upload/result flow, chat file flow, shared UI, and dispatch in one dense file, raising regression risk. | Inspect file and component boundaries. | `apps/web/components/tool/ToolWorkbench.tsx:30-48,61-205` | After every tool's regression suite passes, split PDF and chat workbenches and shared primitives into focused files without changing behavior. | M |
+
+| D-17 | Low | Copy | QR and short link | The active QR tool's guide said it showed a sample result, and its workbench called functional local links “preview links.” Found in the Batch 1 rendered-copy sweep. | Open `/tools/qr-and-short-link` with the API enabled and read “How it works” and the link guidance. | `apps/web/app/tools/[slug]/page.tsx:20`; `apps/web/components/tool/QrWorkbench.tsx:49` | Describe the working QR PNG and saved short link, and label local links accurately. | S |
 
 ### Code-quality and integration notes
 
@@ -105,6 +107,6 @@ The PDF download checks were performed through live API runs; the scorecard does
 
 1. **High:** D-01 upload response; D-02 website fetch network boundary; D-03 deletion schedule and copy; D-04 Word-to-PDF runtime/readiness.
 2. **Medium:** D-05 validate upload content; D-08 CSRF policy; D-09 sanitize/cap provider responses; D-10 recover stale jobs; D-06 search accessibility; D-07 result handoff wording/behavior; D-11 pricing limits.
-3. **Low:** D-12 manifest status, D-13 lint gate, D-14 scroll/preload warning, D-15 metadata, D-16 workbench split **only after** complete regression checks.
+3. **Low:** D-12 manifest status, D-13 lint gate, D-14 scroll/preload warning, D-15 metadata, D-17 QR copy, D-16 workbench split **only after** complete regression checks.
 
-Phase 2 has not started. Reproduce each defect before its fix, add automated backend coverage where applicable, and rerun typecheck, build, API tests, and the relevant live check after each logical change.
+Phase 2 is proceeding in approved batches. Finding statuses and the remaining UNVERIFIED work will be reconciled after the last batch. Reproduce each defect before its fix, add automated backend coverage where applicable, and rerun typecheck, build, API tests, and the relevant live check after each logical change.
