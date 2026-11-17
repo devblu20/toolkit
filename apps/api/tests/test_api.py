@@ -22,6 +22,43 @@ def upload(client, name: str = "one.pdf") -> str:
     return response.json["id"]
 
 
+def test_signed_s3_upload_enforces_declared_and_actual_file_size(client, monkeypatch):
+    from app import routes
+
+    limit = 10 * 1024 * 1024
+    client.application.extensions["settings"] = replace(
+        client.application.extensions["settings"], storage_backend="s3", enforce_usage_limits=False,
+    )
+    deleted = []
+    uploaded_size = limit
+
+    class FakeStorage:
+        def __init__(self, settings):
+            self.client = self
+
+        def presigned_upload(self, key, kind):
+            return "https://private.example.test/signed-upload"
+
+        def head_object(self, **kwargs):
+            return {"ContentLength": uploaded_size}
+
+        def delete(self, key):
+            deleted.append(key)
+
+    monkeypatch.setattr(routes, "Storage", FakeStorage)
+    allowed = client.post("/api/files/sign", json={"name": "boundary.pdf", "size": limit, "kind": "application/pdf"})
+    assert allowed.status_code == 201, allowed.json
+    too_large = client.post("/api/files/sign", json={"name": "boundary.pdf", "size": limit + 1, "kind": "application/pdf"})
+    assert too_large.status_code == 413
+    assert too_large.json == {"error": "File exceeds your plan limit"}
+
+    uploaded_size = limit + 1
+    mismatch = client.post(f"/api/files/{allowed.json['id']}/complete")
+    assert mismatch.status_code == 400
+    assert mismatch.json == {"error": "Uploaded file size does not match"}
+    assert deleted == [allowed.json["id"]]
+
+
 def test_manifest_and_pdf_merge_with_private_download(client):
     assert client.get("/api/tools/merge-pdf").status_code == 200
     first, second = upload(client), upload(client, "two.pdf")

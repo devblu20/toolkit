@@ -86,7 +86,7 @@ function PdfWorkbenchComplete({ tool }: { tool: ToolManifest }) {
   const chooseFiles = (incoming: File[]) => {
     if (!incoming.length) return;
     const accept = tool.inputs[0]?.accept || "";
-    if (incoming.some((file) => file.size > product.plans.free.maxFileMb * 1024 * 1024)) { setError(`Files must be under ${product.plans.free.maxFileMb} MB in this preview.`); setPhase("error"); return; }
+    if (incoming.some((file) => file.size > product.plans.free.maxFileMb * 1024 * 1024)) { setError(`Files must be ${product.plans.free.maxFileMb} MB or smaller for this plan.`); setPhase("error"); return; }
     if (incoming.some((file) => accept.includes("pdf") && !accept.includes("doc") ? !file.name.toLowerCase().endsWith(".pdf") : accept.includes("doc") && !accept.includes("pdf") ? !/\.docx?$/i.test(file.name) : false)) { setError("Choose a supported file type for this PDF job."); setPhase("error"); return; }
     const next = tool.inputs[0]?.multiple ? [...files, ...incoming] : incoming.slice(0, 1);
     setFiles(next); setPhase("selected"); setError(""); setResult(undefined);
