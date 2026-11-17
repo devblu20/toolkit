@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1510" viewBox="0 0 1680 1510" role="img" aria-labelledby="title desc">
+  <title id="title">Toolkit PDF tool page design board</title>
+  <desc id="desc">Desktop and mobile visual proposal for the Merge PDF page, plus compact examples of its interaction states.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #17233B; }
+      .muted { fill: #526077; }
+      .blue { fill: #2457D6; }
+      .white { fill: #FFFFFF; }
+      .small { font-size: 13px; }
+      .body { font-size: 16px; }
+      .label { font-size: 14px; font-weight: 650; }
+      .section { font-size: 21px; font-weight: 700; }
+      .strong { font-weight: 700; }
+      .tiny { font-size: 11px; }
+    </style>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#1B315C" flood-opacity="0.08"/></filter>
+  </defs>
+  <rect width="1680" height="1510" fill="#EAF0F8"/>
+  <text x="44" y="57" font-size="28" font-weight="750">PDF toolkit / shared tool template</text>
+  <text x="44" y="88" class="body muted">Design proposal v0.1 · desktop and mobile · sample-data interaction</text>
+  <rect x="1438" y="35" width="196" height="37" rx="18" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="1460" y="59" class="small blue strong">FOR REVIEW</text>
+
+  <!-- Desktop artboard -->
+  <rect x="40" y="126" width="1110" height="1128" rx="22" fill="#F6F8FC" stroke="#D6E0EF" filter="url(#shadow)"/>
+  <text x="60" y="153" class="tiny muted">DESKTOP · 1440 PX TARGET</text>
+  <rect x="41" y="170" width="1108" height="72" fill="#FFFFFF"/>
+  <rect x="77" y="198" width="18" height="18" rx="4" fill="#2457D6"/>
+  <path d="M82 207h8m-4-4v8" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="105" y="215" font-size="19" font-weight="750">Toolkit</text>
+  <text x="244" y="214" class="label muted">Tools</text>
+  <text x="318" y="214" class="label muted">Pricing</text>
+  <rect x="522" y="185" width="348" height="42" rx="10" fill="#F6F8FC" stroke="#DCE4F0"/>
+  <circle cx="550" cy="205" r="6" fill="none" stroke="#526077" stroke-width="1.5"/><path d="m555 210 5 5" stroke="#526077" stroke-width="1.5"/>
+  <text x="570" y="211" class="small muted">Search tools…</text>
+  <rect x="831" y="194" width="29" height="23" rx="5" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="840" y="210" class="tiny muted">/</text>
+  <text x="940" y="213" class="label blue">Log in</text>
+  <rect x="1010" y="184" width="106" height="44" rx="10" fill="#2457D6"/>
+  <text x="1031" y="212" class="label white">Get started</text>
+
+  <text x="76" y="282" class="small muted">Tools  /  Documents  /  Merge PDF</text>
+  <rect x="76" y="306" width="100" height="29" rx="14" fill="#EAF0FF"/>
+  <text x="91" y="326" class="tiny blue strong">DOCUMENTS</text>
+  <text x="76" y="392" font-size="39" font-weight="750">Merge PDF files</text>
+  <text x="76" y="424" class="body muted">Combine PDFs in the order you choose, then download one clean file.</text>
+  <rect x="76" y="449" width="1040" height="58" rx="12" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <rect x="84" y="457" width="94" height="42" rx="8" fill="#EAF0FF"/>
+  <text x="103" y="484" class="label blue">Merge</text>
+  <text x="197" y="484" class="label muted">Split</text>
+  <text x="269" y="484" class="label muted">Compress</text>
+  <text x="377" y="484" class="label muted">Reorder</text>
+  <text x="483" y="484" class="label muted">PDF → Word</text>
+  <text x="612" y="484" class="label muted">Word → PDF</text>
+  <text x="743" y="484" class="label muted">PDF → images</text>
+
+  <!-- Desktop work card -->
+  <rect x="76" y="530" width="714" height="460" rx="16" fill="#FFFFFF" stroke="#DCE4F0" filter="url(#shadow)"/>
+  <text x="102" y="569" class="section">Add your PDF files</text>
+  <text x="102" y="591" class="small muted">Choose at least two files. You can change their order before merging.</text>
+  <rect x="102" y="614" width="662" height="121" rx="12" fill="#F9FBFF" stroke="#AFC1EA" stroke-width="2" stroke-dasharray="7 6"/>
+  <circle cx="433" cy="650" r="19" fill="#EAF0FF"/>
+  <path d="M433 660v-19m-7 7 7-7 7 7" fill="none" stroke="#2457D6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="302" y="690" class="label">Drop PDFs here or <tspan class="blue">browse files</tspan></text>
+  <text x="342" y="713" class="small muted">PDF only · up to 10 MB each</text>
+  <text x="102" y="770" class="label">Files to merge <tspan class="muted">(2)</tspan></text>
+  <rect x="102" y="784" width="662" height="53" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <rect x="116" y="795" width="31" height="31" rx="6" fill="#FBEDEF"/><text x="123" y="816" class="tiny" fill="#B42332">PDF</text>
+  <text x="160" y="806" class="small strong">Client proposal.pdf</text><text x="160" y="825" class="tiny muted">2.4 MB</text>
+  <rect x="707" y="788" width="44" height="44" rx="8" fill="#F6F8FC" stroke="#DCE4F0"/><text x="719" y="815" class="small blue strong">...</text>
+  <rect x="102" y="843" width="662" height="53" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <rect x="116" y="854" width="31" height="31" rx="6" fill="#FBEDEF"/><text x="123" y="875" class="tiny" fill="#B42332">PDF</text>
+  <text x="160" y="865" class="small strong">Terms and conditions.pdf</text><text x="160" y="884" class="tiny muted">1.1 MB</text>
+  <rect x="707" y="847" width="44" height="44" rx="8" fill="#F6F8FC" stroke="#DCE4F0"/><text x="719" y="874" class="small blue strong">...</text>
+  <rect x="102" y="919" width="205" height="47" rx="10" fill="#2457D6"/>
+  <text x="151" y="949" class="label white">Merge 2 PDFs  →</text>
+  <text x="328" y="947" class="small muted">Free run · no credits</text>
+
+  <!-- Desktop sidebar -->
+  <rect x="812" y="530" width="304" height="181" rx="16" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="835" y="568" class="label">Your files stay private</text>
+  <text x="835" y="598" class="small muted">Preview only: files are not uploaded.</text>
+  <text x="835" y="621" class="small muted">At launch, encrypted files are</text>
+  <text x="835" y="642" class="small muted">scheduled for deletion after 24h.</text>
+  <text x="835" y="681" class="small blue">How file handling works  →</text>
+  <rect x="812" y="728" width="304" height="151" rx="16" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="835" y="764" class="label">Quick guide</text>
+  <text x="835" y="794" class="small muted">1  Add two or more PDFs</text>
+  <text x="835" y="822" class="small muted">2  Set the order</text>
+  <text x="835" y="850" class="small muted">3  Merge and download</text>
+  <rect x="812" y="898" width="304" height="91" rx="13" fill="#F0F4FA" stroke="#DCE4F0" stroke-dasharray="5 5"/>
+  <text x="844" y="937" class="small muted">Reserved ad position</text>
+  <text x="844" y="959" class="tiny muted">Hidden when ads are off</text>
+
+  <!-- Desktop result -->
+  <rect x="76" y="1010" width="1040" height="176" rx="16" fill="#FFFFFF" stroke="#B7D9CB" filter="url(#shadow)"/>
+  <rect x="99" y="1034" width="83" height="28" rx="14" fill="#E6F5ED"/>
+  <text x="119" y="1053" class="tiny strong" fill="#17694D">READY</text>
+  <text x="99" y="1094" class="section">Merged PDF is ready</text>
+  <text x="99" y="1121" class="small muted">Combined-file.pdf · 3.4 MB · 2 source files</text>
+  <text x="99" y="1157" class="small blue">Send to another tool  v</text>
+  <rect x="864" y="1094" width="222" height="50" rx="10" fill="#2457D6"/>
+  <text x="913" y="1126" class="label white">↓  Download PDF</text>
+  <text x="76" y="1223" class="small muted">Below the work area: How it works · FAQ · Related tools</text>
+
+  <!-- Mobile artboard -->
+  <rect x="1192" y="126" width="440" height="1128" rx="27" fill="#F6F8FC" stroke="#D6E0EF" filter="url(#shadow)"/>
+  <text x="1212" y="153" class="tiny muted">MOBILE · 390 PX TARGET</text>
+  <rect x="1193" y="170" width="438" height="63" fill="#FFFFFF"/>
+  <rect x="1215" y="197" width="18" height="18" rx="4" fill="#2457D6"/>
+  <path d="M1220 206h8m-4-4v8" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="1242" y="211" font-size="19" font-weight="750">Toolkit</text>
+  <rect x="1496" y="184" width="45" height="44" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <circle cx="1517" cy="203" r="7" fill="none" stroke="#2457D6" stroke-width="1.8"/><path d="m1522 208 6 6" stroke="#2457D6" stroke-width="1.8"/>
+  <rect x="1552" y="184" width="45" height="44" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <path d="M1566 198h18m-18 7h18m-18 7h18" stroke="#17233B" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="1216" y="270" class="tiny muted">Tools  /  Documents  /  Merge PDF</text>
+  <rect x="1216" y="287" width="96" height="26" rx="13" fill="#EAF0FF"/>
+  <text x="1230" y="305" class="tiny blue strong">DOCUMENTS</text>
+  <text x="1216" y="352" font-size="30" font-weight="750">Merge PDF files</text>
+  <text x="1216" y="379" class="small muted">Combine files in your chosen order.</text>
+  <rect x="1216" y="402" width="393" height="52" rx="10" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <rect x="1222" y="408" width="87" height="40" rx="8" fill="#EAF0FF"/>
+  <text x="1238" y="434" class="label blue">Merge</text>
+  <text x="1328" y="434" class="label muted">Split</text>
+  <text x="1393" y="434" class="label muted">Compress</text>
+  <text x="1578" y="434" class="label muted">›</text>
+  <rect x="1216" y="474" width="393" height="544" rx="15" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="1234" y="509" font-size="19" font-weight="700">Add your PDF files</text>
+  <text x="1234" y="532" class="tiny muted">Choose at least two files.</text>
+  <rect x="1234" y="550" width="357" height="112" rx="10" fill="#F9FBFF" stroke="#AFC1EA" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="1412" cy="584" r="15" fill="#EAF0FF"/>
+  <path d="M1412 593v-17m-6 6 6-6 6 6" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round"/>
+  <text x="1329" y="619" class="small blue strong">Browse PDF files</text>
+  <text x="1320" y="642" class="tiny muted">PDF only · 10 MB each</text>
+  <text x="1234" y="696" class="small strong">Files to merge (2)</text>
+  <rect x="1234" y="709" width="357" height="62" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="1248" y="734" class="small strong">Client proposal.pdf</text>
+  <text x="1248" y="754" class="tiny muted">2.4 MB</text><rect x="1536" y="718" width="44" height="44" rx="8" fill="#F6F8FC" stroke="#DCE4F0"/><text x="1548" y="746" class="small blue strong">...</text>
+  <rect x="1234" y="780" width="357" height="62" rx="9" fill="#FFFFFF" stroke="#DCE4F0"/>
+  <text x="1248" y="805" class="small strong">Terms and conditions.pdf</text>
+  <text x="1248" y="825" class="tiny muted">1.1 MB</text><rect x="1536" y="789" width="44" height="44" rx="8" fill="#F6F8FC" stroke="#DCE4F0"/><text x="1548" y="817" class="small blue strong">...</text>
+  <rect x="1234" y="860" width="357" height="50" rx="10" fill="#2457D6"/>
+  <text x="1344" y="892" class="label white">Merge 2 PDFs  →</text>
+  <text x="1234" y="936" class="tiny muted">Preview only: files are not uploaded.</text>
+  <text x="1234" y="954" class="tiny muted">Launch plan: private, encrypted, deleted in 24h.</text>
+  <text x="1234" y="990" class="tiny muted">Free run · no credits</text>
+  <rect x="1216" y="1034" width="393" height="176" rx="15" fill="#FFFFFF" stroke="#B7D9CB"/>
+  <rect x="1234" y="1051" width="70" height="24" rx="12" fill="#E6F5ED"/>
+  <text x="1251" y="1068" class="tiny strong" fill="#17694D">READY</text>
+  <text x="1234" y="1098" class="body strong">Merged PDF is ready</text>
+  <text x="1234" y="1121" class="tiny muted">Combined-file.pdf · 3.4 MB</text>
+  <rect x="1234" y="1138" width="357" height="42" rx="9" fill="#2457D6"/>
+  <text x="1357" y="1165" class="small white strong">↓  Download</text>
+  <text x="1234" y="1199" class="tiny blue">Send to another tool  v</text>
+  <text x="1216" y="1232" class="tiny muted">How it works · FAQ · Related tools continue below</text>
+
+  <!-- State samples -->
+  <text x="44" y="1310" font-size="22" font-weight="750">Same work area, clear state changes</text>
+  <text x="44" y="1335" class="small muted">Shown here as compact indicators; full layouts retain the same hierarchy.</text>
+  <g transform="translate(44 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#DCE4F0"/>
+    <text x="17" y="31" class="label">Empty</text><text x="17" y="57" class="small muted">Add files to begin</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#DCE4F0"/>
+  </g>
+  <g transform="translate(272 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#DCE4F0"/>
+    <text x="17" y="31" class="label">Selected</text><text x="17" y="57" class="small muted">2 PDFs · 3.5 MB</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#2457D6"/>
+  </g>
+  <g transform="translate(500 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#DCE4F0"/>
+    <text x="17" y="31" class="label">Running</text><text x="17" y="57" class="small muted">Merging · 64%</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#DCE4F0"/><rect x="17" y="70" width="116" height="8" rx="4" fill="#2457D6"/>
+  </g>
+  <g transform="translate(728 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#B7D9CB"/>
+    <text x="17" y="31" class="label">Done</text><text x="17" y="57" class="small muted">Download result</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#17694D"/>
+  </g>
+  <g transform="translate(956 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#E7B8BF"/>
+    <text x="17" y="31" class="label">Error</text><text x="17" y="57" class="small muted">Explain and retry</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#B42332"/>
+  </g>
+  <g transform="translate(1184 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#E4CFAB"/>
+    <text x="17" y="31" class="label">Limit reached</text><text x="17" y="57" class="small muted">Show reset time</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#935500"/>
+  </g>
+  <g transform="translate(1412 1360)">
+    <rect width="218" height="96" rx="12" fill="#FFFFFF" stroke="#C7D4F5"/>
+    <text x="17" y="31" class="label">Sign-up prompt</text><text x="17" y="57" class="small muted">After free result</text><rect x="17" y="70" width="182" height="8" rx="4" fill="#6946A3"/>
+  </g>
+</svg>

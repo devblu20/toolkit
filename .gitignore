@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.next-staging/
+.staging/
+*.tsbuildinfo
+.env*
+!.env.example
+apps/api/.venv/
+apps/api/.storage/
+apps/api/*.sqlite3
+__pycache__/
+.pytest_cache/

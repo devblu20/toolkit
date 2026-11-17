@@ -1,0 +1,19 @@
+{
+  "slug": "data-extractor",
+  "name": "Invoice data extractor",
+  "category": "documents",
+  "summary": "Turn an invoice PDF into editable data and download it as CSV.",
+  "type": "utility",
+  "credits": 0,
+  "free": true,
+  "inputs": [{ "id": "file", "kind": "file", "label": "Choose an invoice PDF", "accept": ".pdf,application/pdf" }],
+  "options": [],
+  "result": "table",
+  "seo": {
+    "title": "Invoice data extractor",
+    "description": "Extract invoice details and line items from a PDF, review them, and export a CSV."
+  },
+  "icon": "table",
+  "popularity": 64,
+  "ui": "extractor"
+}

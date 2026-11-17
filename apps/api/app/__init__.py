@@ -1,0 +1,35 @@
+from __future__ import annotations
+
+from flask import Flask, jsonify
+from authlib.integrations.flask_client import OAuth
+
+from .config import Settings
+from .database import make_session_factory
+from .routes import api
+
+
+def create_app(settings: Settings | None = None) -> Flask:
+    settings = settings or Settings()
+    settings.validate()
+    app = Flask(__name__)
+    app.config.update(SECRET_KEY=settings.secret_key, SESSION_COOKIE_HTTPONLY=True,
+                      SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=settings.hosted_environment,
+                      MAX_CONTENT_LENGTH=110 * 1024 * 1024)
+    engine, sessions = make_session_factory(settings)
+    app.extensions["settings"] = settings
+    app.extensions["db_engine"] = engine
+    app.extensions["db_sessions"] = sessions
+    if settings.google_client_id and settings.google_client_secret:
+        oauth = OAuth(app)
+        oauth.register("google", client_id=settings.google_client_id,
+                       client_secret=settings.google_client_secret,
+                       server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+                       client_kwargs={"scope": "openid email profile"})
+        app.extensions["google_oauth"] = oauth.google
+    app.register_blueprint(api, url_prefix="/api")
+
+    @app.get("/health")
+    def health():
+        return jsonify(status="ok")
+
+    return app

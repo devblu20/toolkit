@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Toolkit tool manifest",
+  "type": "object",
+  "required": ["slug", "name", "category", "summary", "type", "credits", "free", "inputs", "options", "result", "seo"],
+  "properties": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": { "type": "string" },
+    "category": { "enum": ["documents", "ai-analysis", "writing", "web"] },
+    "summary": { "type": "string" },
+    "type": { "enum": ["utility", "ai"] },
+    "credits": { "type": "integer", "minimum": 0 },
+    "free": { "type": "boolean" },
+    "inputs": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "label"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["file", "text", "url"] }, "label": { "type": "string" }, "accept": { "type": "string" }, "multiple": { "type": "boolean" }, "max_chars": { "type": "integer" } } } },
+    "options": { "type": "array", "maxItems": 4, "items": { "type": "object", "required": ["id", "kind", "values", "label"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "kind": { "enum": ["select", "chips"] }, "values": { "type": "array", "items": { "type": "string" } } } } },
+    "result": { "enum": ["text", "file", "table", "chart", "chat"] },
+    "seo": { "type": "object", "required": ["title", "description"], "properties": { "title": { "type": "string" }, "description": { "type": "string" } } }
+  }
+}

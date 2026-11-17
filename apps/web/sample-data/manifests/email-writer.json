@@ -1,0 +1,76 @@
+{
+  "slug": "email-writer",
+  "name": "Email and reply writer",
+  "category": "writing",
+  "summary": "Draft a clear business email in the tone and length you choose.",
+  "type": "ai",
+  "credits": 1,
+  "free": true,
+  "inputs": [
+    {
+      "id": "context",
+      "kind": "text",
+      "label": "What is the email about?",
+      "max_chars": 8000
+    }
+  ],
+  "options": [
+    {
+      "id": "tone",
+      "label": "Tone",
+      "kind": "chips",
+      "values": [
+        "Friendly",
+        "Professional",
+        "Formal",
+        "Firm",
+        "Persuasive",
+        "Casual",
+        "Direct",
+        "Diplomatic",
+        "Empathetic",
+        "Appreciative",
+        "Apologetic"
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "kind": "chips",
+      "values": [
+        "Short",
+        "Medium",
+        "Long"
+      ]
+    },
+    {
+      "id": "mode",
+      "label": "Mode",
+      "kind": "chips",
+      "values": [
+        "New",
+        "Reply"
+      ]
+    },
+    {
+      "id": "refinement",
+      "label": "Refinement",
+      "kind": "chips",
+      "values": [
+        "shorter",
+        "professional",
+        "friendlier",
+        "expand"
+      ]
+    }
+  ],
+  "result": "text",
+  "seo": {
+    "title": "Business email writer",
+    "description": "Write business emails and replies in seconds."
+  },
+  "icon": "email",
+  "popularity": 89,
+  "ui": "email",
+  "status": "preview"
+}

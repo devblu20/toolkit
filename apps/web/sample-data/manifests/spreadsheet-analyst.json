@@ -1,0 +1,43 @@
+{
+  "slug": "spreadsheet-analyst",
+  "name": "Spreadsheet analyst",
+  "category": "ai-analysis",
+  "summary": "Ask questions about your data and see clear answers and charts.",
+  "type": "ai",
+  "credits": 4,
+  "free": false,
+  "inputs": [
+    {
+      "id": "file",
+      "kind": "file",
+      "label": "Choose a CSV or Excel file",
+      "accept": ".csv,.xlsx,.xls"
+    },
+    {
+      "id": "question",
+      "kind": "text",
+      "label": "What would you like to know?",
+      "max_chars": 2000
+    }
+  ],
+  "options": [
+    {
+      "id": "analysis_mode",
+      "label": "Analysis mode",
+      "kind": "chips",
+      "values": [
+        "Suggested",
+        "Custom"
+      ]
+    }
+  ],
+  "result": "chart",
+  "seo": {
+    "title": "Spreadsheet analyst",
+    "description": "Analyse a spreadsheet in plain English with charts."
+  },
+  "icon": "chart",
+  "popularity": 82,
+  "ui": "sheet",
+  "status": "preview"
+}
