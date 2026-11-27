@@ -11,3 +11,7 @@ apps/api/.storage/
 apps/api/*.sqlite3
 __pycache__/
 .pytest_cache/
+
+apps/api/*.egg-info/
+output/
+tonm/
