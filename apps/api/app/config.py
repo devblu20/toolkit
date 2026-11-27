@@ -32,6 +32,9 @@ class Settings:
     ai_input_usd_per_million: float = number_env("AI_INPUT_USD_PER_MILLION", "0")
     ai_output_usd_per_million: float = number_env("AI_OUTPUT_USD_PER_MILLION", "0")
     queue_enabled: bool = os.getenv("QUEUE_ENABLED", "0") == "1"
+    in_process_jobs: bool = os.getenv("IN_PROCESS_JOBS", "0") == "1"
+    in_process_cleanup: bool = os.getenv("IN_PROCESS_CLEANUP", "0") == "1"
+    cleanup_trigger_token: str = os.getenv("CLEANUP_TRIGGER_TOKEN", "")
     environment: str = os.getenv("APP_ENV", "development")
     enforce_usage_limits: bool = os.getenv("ENFORCE_USAGE_LIMITS", "0") == "1"
     guest_testing: bool = os.getenv("TOOLKIT_GUEST_TESTING", "0") == "1"
@@ -64,6 +67,10 @@ class Settings:
         return self.guest_testing and (not self.hosted_environment or self.allow_hosted_guest_testing)
 
     def validate(self) -> None:
+        if self.in_process_jobs and self.queue_enabled:
+            raise ValueError("IN_PROCESS_JOBS=1 requires QUEUE_ENABLED=0")
+        if self.cleanup_trigger_token and len(self.cleanup_trigger_token) < 32:
+            raise ValueError("CLEANUP_TRIGGER_TOKEN must be at least 32 characters")
         if self.environment not in {"development", "test", "staging", "production"}:
             raise ValueError("APP_ENV must be development, test, staging, or production")
         if self.hosted_environment:

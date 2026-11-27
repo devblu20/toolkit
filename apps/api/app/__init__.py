@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from flask import Flask, jsonify
+import hmac
+from threading import Lock
+from flask import Flask, jsonify, request
 from authlib.integrations.flask_client import OAuth
 
 from .config import Settings
@@ -9,7 +11,7 @@ from .readiness import word_converter_executable
 from .routes import api
 
 
-def create_app(settings: Settings | None = None) -> Flask:
+def create_app(settings: Settings | None = None, *, start_background: bool = True) -> Flask:
     settings = settings or Settings()
     settings.validate()
     app = Flask(__name__)
@@ -31,6 +33,31 @@ def create_app(settings: Settings | None = None) -> Flask:
                        client_kwargs={"scope": "openid email profile"})
         app.extensions["google_oauth"] = oauth.google
     app.register_blueprint(api, url_prefix="/api")
+
+    from .maintenance import cleanup_expired
+    cleanup_lock = Lock()
+    def run_cleanup():
+        with cleanup_lock:
+            return cleanup_expired(sessions, settings)
+
+    @app.post("/internal/cleanup")
+    def trigger_cleanup():
+        if not settings.cleanup_trigger_token:
+            return jsonify(error="Cleanup trigger is disabled"), 404
+        if not hmac.compare_digest(request.headers.get("X-Toolkit-Cleanup-Token", "").encode(), settings.cleanup_trigger_token.encode()):
+            return jsonify(error="Unauthorized"), 401
+        try:
+            return jsonify(deleted=run_cleanup())
+        except Exception:
+            app.logger.warning("Manual cleanup failed")
+            return jsonify(error="Cleanup failed; retry later"), 503
+
+    if settings.in_process_jobs or settings.in_process_cleanup:
+        from .background import BackgroundServices
+        background = BackgroundServices(app.logger, cleanup=run_cleanup if settings.in_process_cleanup else None)
+        app.extensions["background_services"] = background
+        if start_background:
+            background.start_cleanup()
 
     @app.get("/health")
     def health():

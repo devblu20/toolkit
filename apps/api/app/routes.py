@@ -513,6 +513,15 @@ def start_run(slug: str):
         if charged:
             db.add(CreditLedger(id=str(uuid4()), user_id=user.id, delta=-charged, reason="run_reservation", run_id=run_id))
         db.commit()
+    if settings.in_process_jobs:
+        background = current_app.extensions.get("background_services")
+        if background and background.submit(execute_run, run_id, sessions, settings):
+            return jsonify(id=run_id, status="queued"), 202
+        with sessions() as db:
+            from .runs import _fail
+            import time
+            _fail(db, db.get(Run, run_id), "Server is busy. Try again shortly.", time.monotonic())
+        return problem("Server is busy. Try again shortly.", 503)
     if settings.queue_enabled:
         try:
             Queue("toolkit", connection=Redis.from_url(settings.redis_url)).enqueue("app.runs.rq_execute_run", run_id, job_timeout=300)
