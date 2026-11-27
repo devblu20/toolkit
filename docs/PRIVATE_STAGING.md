@@ -2,6 +2,8 @@
 
 Prepared 27 November 2026. Not deployed. Docker/Compose and hosted service verification remain UNVERIFIED on this workstation.
 
+For the subsequently selected Vercel + Render free + R2 guest-testing setup, use [FREE_STAGING.md](FREE_STAGING.md). That setup runs jobs/cleanup in-process and does not need Redis or SMTP. This older Compose recipe remains available for a separate worker deployment. All hosted configurations now also require `TOOLKIT_PROXY_SECRET` on both web and API.
+
 ## Services
 
 | Service | Required configuration / purpose |

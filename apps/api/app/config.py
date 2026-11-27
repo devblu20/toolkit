@@ -51,6 +51,13 @@ class Settings:
     google_client_id: str = os.getenv("GOOGLE_CLIENT_ID", "")
     google_client_secret: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
 
+    def __post_init__(self):
+        # Render supplies PostgreSQL URLs without a driver; this project uses psycopg 3.
+        for prefix in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(prefix):
+                object.__setattr__(self, "database_url", "postgresql+psycopg://" + self.database_url[len(prefix):])
+                break
+
     @property
     def usage_limits_enabled(self) -> bool:
         return self.enforce_usage_limits or self.hosted_environment

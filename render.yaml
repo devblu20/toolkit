@@ -1,0 +1,62 @@
+# Private guest-testing blueprint. Creating it does not deploy automatically here.
+services:
+  - type: web
+    name: toolkit-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: python start_render.py
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: DATABASE_URL
+        fromDatabase:
+          name: toolkit-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TOOLKIT_PROXY_SECRET
+        generateValue: true
+      - key: CLEANUP_TRIGGER_TOKEN
+        generateValue: true
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: TOOLKIT_GUEST_TESTING
+        value: "1"
+      - key: ALLOW_HOSTED_GUEST_TESTING
+        value: "1"
+      - key: ENFORCE_USAGE_LIMITS
+        value: "1"
+      - key: WEBSITE_AUDIT_ENABLED
+        value: "0"
+      - key: QUEUE_ENABLED
+        value: "0"
+      - key: IN_PROCESS_JOBS
+        value: "1"
+      - key: IN_PROCESS_CLEANUP
+        value: "1"
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AI_ENABLED
+        value: "0"
+databases:
+  - name: toolkit-db
+    plan: free
+    region: oregon
+    databaseName: toolkit
+    user: toolkit
+    ipAllowList: []

@@ -1,0 +1,44 @@
+# OPTIONAL: use this instead of Vercel when file bytes must pass through Next.
+# Keep the API/database from the root render.yaml.
+services:
+  - type: web
+    name: toolkit-web
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start -w apps/web -- --hostname 0.0.0.0 --port $PORT
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_ENV
+        value: staging
+      - key: API_INTERNAL_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: STAGING_GATE_PASSWORD
+        sync: false
+      - key: TOOLKIT_PROXY_SECRET
+        sync: false
+      - key: STAGING_GATE_ENABLED
+        value: "1"
+      - key: NEXT_PUBLIC_API_ENABLED
+        value: "true"
+      - key: NEXT_PUBLIC_GUEST_TESTING
+        value: "true"
+      - key: ALLOW_HOSTED_GUEST_TESTING
+        value: "1"
+      - key: NEXT_PUBLIC_ENFORCE_USAGE_LIMITS
+        value: "1"
+      - key: NEXT_PUBLIC_WEBSITE_AUDIT_ENABLED
+        value: "false"
+      - key: NEXT_PUBLIC_DIRECT_UPLOADS
+        value: "false"
+      - key: NEXT_PUBLIC_WORD_TO_PDF_AVAILABLE
+        value: "true"
+      - key: NEXT_PUBLIC_AI_ENABLED
+        value: "false"
+      - key: NEXT_PUBLIC_GOOGLE_AUTH_ENABLED
+        value: "false"

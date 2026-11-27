@@ -5,6 +5,7 @@ WORKDIR /workspace/apps/api
 COPY apps/api/pyproject.toml ./
 COPY apps/api/app ./app
 COPY apps/api/docker_smoke_word.py apps/api/alembic.ini apps/api/worker.py apps/api/cleanup.py ./
+COPY apps/api/start_render.py ./
 COPY apps/api/migrations ./migrations
 COPY apps/web/sample-data/manifests /workspace/apps/web/sample-data/manifests
 # Hosted-only WSGI server; local Python dependencies are unchanged.

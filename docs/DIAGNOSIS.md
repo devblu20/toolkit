@@ -26,6 +26,8 @@ Updated **27 November 2026** after Batch 2 and private staging preparation. Batc
 
 ## Fresh verification and deployment preparation
 
+Subsequent free-hosting preparation on 27 November: see [FREE_STAGING.md](FREE_STAGING.md) and [fresh output](FREE_STAGING_VERIFICATION_2026-11-27.md). Added bounded in-process jobs/cleanup (`ce5b306`), SMTP-free approved guest mode (`55cc584`), server-to-server authentication (`787bfec`), direct signed uploads (`fae6c93`) and R2 compatibility (`c4ac269`). Latest full API suite: **96 passed**. No Batch 3 finding is resolved by these deployment adaptations; D-02 remains off/OPEN, D-08 and D-10 remain OPEN. Hosted Vercel/Render/R2 checks and Docker builds remain UNVERIFIED.
+
 - D-04 commit: `2454cc9`; fresh Batch 2 evidence: `12811f9`; private staging configuration: `4ef044e`; deployment packaging: `83b818d`.
 - Latest full API run: **81 passed in 21.51s**. Typecheck and production build exited 0; build generated 27 pages. Both required web-origin tests passed again without skips. See [actual command output](VERIFICATION_2026-11-27.md).
 - Private staging integration test: unauthorized page/asset/API access returned 401; authenticated pages returned 200; Website Audit was hidden/unavailable. Hosted startup configuration and dependency-health failure cases have automated tests.
