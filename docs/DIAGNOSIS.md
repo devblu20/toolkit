@@ -87,7 +87,8 @@ The PDF download checks were performed through live API runs; the scorecard does
 
 ## Needs my approval
 
-- **No approval is needed for Phase 1; this report is the requested stop point.** Phase 2 requires the user's explicit go-ahead per the request.
+- **D-04 dependency justification (approved for hosted use):** Word-to-PDF conversion invokes LibreOffice Writer. The API image already installed the broad LibreOffice package; Batch 2 uses `libreoffice-writer` explicitly and makes the image build convert and read a DOCX before it can succeed. This keeps the local workstation free of LibreOffice. The Docker build smoke remains UNVERIFIED here because Docker is unavailable in this environment.
+- **Phase 2 is approved in batches.** Stop after each batch and wait for “continue” before the next one.
 - No proposed fix currently requires removing features, renaming routes, changing the public API contract, or changing the database schema. If a later design chooses any of those, list the exact change and obtain approval first.
 - Adding a lint dependency or installing LibreOffice in a supported runtime needs a short dependency justification before implementation. This report provides the rationale: enforce code quality (D-13) and make advertised Word-to-PDF conversion work (D-04).
 - Hosted staging deployment, secret-manager writes, and production-like infrastructure should be reviewed against the chosen host and credentials before execution.

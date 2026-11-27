@@ -11,6 +11,8 @@ services:
       NEXT_PUBLIC_GUEST_TESTING: "true"
       NEXT_PUBLIC_ENFORCE_USAGE_LIMITS: "${ENFORCE_USAGE_LIMITS:-0}"
       NEXT_PUBLIC_AI_ENABLED: ${NEXT_PUBLIC_AI_ENABLED:-false}
+      # The API image build runs docker_smoke_word.py before this flag is enabled.
+      NEXT_PUBLIC_WORD_TO_PDF_AVAILABLE: "true"
       NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${NEXT_PUBLIC_GOOGLE_AUTH_ENABLED:-false}
       API_INTERNAL_URL: http://api:5000
     command: sh -c "npm install && npm run dev -w apps/web -- --hostname 0.0.0.0"

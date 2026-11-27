@@ -135,7 +135,8 @@ def process_pdf(slug: str, files: list[tuple[str, bytes]], options: dict) -> Pro
     if slug == "word-to-pdf":
         if not files[0][0].lower().endswith((".doc", ".docx")):
             raise ValueError("Choose a Word document")
-        executable = shutil.which("libreoffice") or shutil.which("soffice")
+        from .readiness import word_converter_executable
+        executable = word_converter_executable()
         if not executable:
             raise RuntimeError("Word conversion service is unavailable")
         with tempfile.TemporaryDirectory() as folder:

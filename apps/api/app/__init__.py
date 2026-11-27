@@ -5,6 +5,7 @@ from authlib.integrations.flask_client import OAuth
 
 from .config import Settings
 from .database import make_session_factory
+from .readiness import word_converter_executable
 from .routes import api
 
 
@@ -19,6 +20,9 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.extensions["settings"] = settings
     app.extensions["db_engine"] = engine
     app.extensions["db_sessions"] = sessions
+    app.extensions["word_to_pdf_available"] = word_converter_executable() is not None
+    if not app.extensions["word_to_pdf_available"]:
+        app.logger.warning("Word to PDF is unavailable in this environment: LibreOffice was not detected.")
     if settings.google_client_id and settings.google_client_secret:
         oauth = OAuth(app)
         oauth.register("google", client_id=settings.google_client_id,

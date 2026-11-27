@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startCleanupScheduler } from "./cleanup-scheduler.mjs";
+import { hasWordConverter } from "./word-readiness.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const api = join(root, "apps", "api");
@@ -34,6 +35,8 @@ try {
 
 const guest = process.env.TOOLKIT_GUEST_TESTING ?? "1";
 const limits = process.env.ENFORCE_USAGE_LIMITS ?? "0";
+const wordToPdfAvailable = hasWordConverter();
+if (!wordToPdfAvailable) console.log("Word to PDF is unavailable in this environment: LibreOffice was not detected.");
 const apiEnv = {
   ...process.env,
   APP_ENV: "development",
@@ -55,6 +58,7 @@ const webEnv = {
   NEXT_PUBLIC_GUEST_TESTING: String(guest === "1"),
   NEXT_PUBLIC_ENFORCE_USAGE_LIMITS: limits,
   NEXT_PUBLIC_AI_ENABLED: String(Boolean(apiEnv.AI_BASE_URL && apiEnv.AI_API_KEY && apiEnv.AI_MODEL)),
+  NEXT_PUBLIC_WORD_TO_PDF_AVAILABLE: String(wordToPdfAvailable),
 };
 const children = new Set();
 let stopping = false;
