@@ -33,6 +33,8 @@ def execute_run(run_id: str, sessions, settings: Settings) -> None:
         storage = Storage(settings)
         file_inputs = {}
         try:
+            if run.tool == "website-audit" and not settings.website_audit_enabled:
+                raise ValueError("Website Audit is unavailable in this environment")
             if run.tool == "invoice-maker" and "document_number" not in inputs:
                 from .invoice import parse_invoice, reserve_document_number
 

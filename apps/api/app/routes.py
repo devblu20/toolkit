@@ -426,6 +426,9 @@ def start_run(slug: str):
     manifest = get_manifest(slug)
     if not manifest:
         return problem("Tool not found", 404)
+    _, settings = services()
+    if slug == "website-audit" and not settings.website_audit_enabled:
+        return problem("Website Audit is unavailable in this environment", 503)
     if slug not in {"merge-pdf", "split-pdf", "compress-pdf", "reorder-pdf", "pdf-to-word", "word-to-pdf", "pdf-to-images", "email-writer", "chat-with-document", "spreadsheet-analyst", "invoice-maker", "data-extractor", "rewrite-proofread-translate", "image-toolkit", "meeting-notes", "qr-and-short-link", "report-writer", "website-audit"}:
         return problem("Tool handler is not available", 501)
     try:

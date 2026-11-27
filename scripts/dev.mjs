@@ -57,7 +57,8 @@ const webEnv = {
   NEXT_PUBLIC_API_ENABLED: "true",
   NEXT_PUBLIC_GUEST_TESTING: String(guest === "1"),
   NEXT_PUBLIC_ENFORCE_USAGE_LIMITS: limits,
-  NEXT_PUBLIC_AI_ENABLED: String(Boolean(apiEnv.AI_BASE_URL && apiEnv.AI_API_KEY && apiEnv.AI_MODEL)),
+  NEXT_PUBLIC_AI_ENABLED: String(apiEnv.AI_ENABLED !== "0" && Boolean(apiEnv.AI_BASE_URL && apiEnv.AI_API_KEY && apiEnv.AI_MODEL)),
+  NEXT_PUBLIC_WEBSITE_AUDIT_ENABLED: String(apiEnv.WEBSITE_AUDIT_ENABLED !== "0"),
   NEXT_PUBLIC_WORD_TO_PDF_AVAILABLE: String(wordToPdfAvailable),
 };
 const children = new Set();

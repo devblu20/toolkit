@@ -34,6 +34,8 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     @app.get("/health")
     def health():
-        return jsonify(status="ok")
+        from .health import check_dependencies
+        healthy = check_dependencies(app)
+        return jsonify(status="ok" if healthy else "error"), 200 if healthy else 503
 
     return app

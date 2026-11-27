@@ -7,7 +7,7 @@ import { product } from "@/lib/config";
 
 const description = "A growing library of useful tools for documents, data, writing, and the web.";
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.PUBLIC_WEB_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: product.name, template: `%s | ${product.name}` },
   description,
   openGraph: { title: product.name, description, siteName: product.name, type: "website" },

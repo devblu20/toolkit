@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { apiEnabled, apiJson, guestTesting, wordToPdfAvailable } from "@/lib/api";
+import { apiEnabled, apiJson, guestTesting, wordToPdfAvailable, websiteAuditAvailable } from "@/lib/api";
 
 type Account = { authenticated: boolean; user?: { email: string }; plan: string; usage_limits_enabled: boolean; credits_left: number | null; limits: { credits: number } };
 type History = { id: string; tool: string; status: string; started_at: string; result?: { file_id?: string; number?: string } };
@@ -9,7 +9,7 @@ const labels: Record<string, string> = { "merge-pdf": "Merge PDF", "split-pdf": 
 
 function HistoryTool({ run }: { run: History }) {
   const label = `${labels[run.tool] || run.tool}${run.result?.number ? ` · ${run.result.number}` : ""}`;
-  return run.tool === "word-to-pdf" && !wordToPdfAvailable
+  return (run.tool === "word-to-pdf" && !wordToPdfAvailable) || (run.tool === "website-audit" && !websiteAuditAvailable)
     ? <span>{label} · unavailable in this environment</span>
     : <Link href={`/tools/${run.tool}`}>{label}</Link>;
 }
@@ -31,7 +31,7 @@ export function DashboardContent() {
       }
     }).catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load your account"));
   }, []);
-  const visibleFavourites = favourites.filter((slug) => wordToPdfAvailable || slug !== "word-to-pdf");
+  const visibleFavourites = favourites.filter((slug) => (wordToPdfAvailable || slug !== "word-to-pdf") && (websiteAuditAvailable || slug !== "website-audit"));
   if (!apiEnabled) return <div className="container"><div className="page-intro"><span className="eyebrow">Sample dashboard</span><h1 className="page-title">Your workspace</h1><p>Connect the API stack to see your own history and allowance here.</p></div><div className="dashboard-grid"><div className="card dashboard-card"><h2>Favourite tools</h2><div className="tool-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}><Link className="card" style={{ padding: 20 }} href="/tools/merge-pdf"><h3>PDF toolkit</h3><span className="text-link">Open tool →</span></Link><Link className="card" style={{ padding: 20 }} href="/tools/email-writer"><h3>Email writer</h3><span className="text-link">Open tool →</span></Link></div></div><div className="card dashboard-card"><h2>Account preview</h2><p>No real account data is shown in preview mode.</p><Link className="btn btn-primary" href="/tools">Explore tools →</Link></div></div></div>;
   if (error) return <div className="container"><div className="notice notice-error" role="alert">{error}</div></div>;
   if (!account) return <div className="container"><p role="status">Loading your workspace...</p></div>;

@@ -15,7 +15,7 @@ class AiGateway:
 
     @property
     def enabled(self) -> bool:
-        return bool(self.settings.ai_base_url and self.settings.ai_api_key and self.settings.ai_model)
+        return self.settings.ai_enabled and bool(self.settings.ai_base_url and self.settings.ai_api_key and self.settings.ai_model)
 
     def complete(self, system: str, user: str) -> tuple[str, dict]:
         if not self.enabled:
