@@ -1,5 +1,57 @@
-# Private guest-testing blueprint. Creating it does not deploy automatically here.
+# One private, free staging blueprint; only the reviewer password is prompted.
+envVarGroups:
+  - name: toolkit-staging-proxy
+    envVars:
+      - key: TOOLKIT_PROXY_SECRET
+        generateValue: true
+  - name: toolkit-staging-api-secrets
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CLEANUP_TRIGGER_TOKEN
+        generateValue: true
 services:
+  - type: web
+    name: toolkit-web
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-web.mjs build
+    startCommand: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-web.mjs start
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: toolkit-staging-proxy
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_ENV
+        value: staging
+      - key: STAGING_GATE_PASSWORD
+        sync: false
+      - key: STAGING_GATE_ENABLED
+        value: "1"
+      - key: API_INTERNAL_URL
+        fromService:
+          type: web
+          name: toolkit-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_API_ENABLED
+        value: "true"
+      - key: NEXT_PUBLIC_GUEST_TESTING
+        value: "true"
+      - key: ALLOW_HOSTED_GUEST_TESTING
+        value: "1"
+      - key: NEXT_PUBLIC_ENFORCE_USAGE_LIMITS
+        value: "1"
+      - key: NEXT_PUBLIC_DIRECT_UPLOADS
+        value: "false"
+      - key: NEXT_PUBLIC_WEBSITE_AUDIT_ENABLED
+        value: "false"
+      - key: NEXT_PUBLIC_WORD_TO_PDF_AVAILABLE
+        value: "true"
+      - key: NEXT_PUBLIC_AI_ENABLED
+        value: "false"
+      - key: NEXT_PUBLIC_GOOGLE_AUTH_ENABLED
+        value: "false"
   - type: web
     name: toolkit-api
     runtime: docker
@@ -11,20 +63,19 @@ services:
     healthCheckPath: /health
     autoDeployTrigger: "off"
     envVars:
+      - fromGroup: toolkit-staging-proxy
+      - fromGroup: toolkit-staging-api-secrets
       - key: APP_ENV
         value: staging
       - key: DATABASE_URL
         fromDatabase:
           name: toolkit-db
           property: connectionString
-      - key: SECRET_KEY
-        generateValue: true
-      - key: TOOLKIT_PROXY_SECRET
-        generateValue: true
-      - key: CLEANUP_TRIGGER_TOKEN
-        generateValue: true
       - key: PUBLIC_WEB_URL
-        sync: false
+        fromService:
+          type: web
+          name: toolkit-web
+          envVarKey: RENDER_EXTERNAL_URL
       - key: TOOLKIT_GUEST_TESTING
         value: "1"
       - key: ALLOW_HOSTED_GUEST_TESTING
@@ -40,17 +91,9 @@ services:
       - key: IN_PROCESS_CLEANUP
         value: "1"
       - key: STORAGE_BACKEND
-        value: s3
-      - key: S3_BUCKET
-        sync: false
-      - key: S3_ENDPOINT
-        sync: false
-      - key: S3_REGION
-        value: auto
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
+        value: database
+      - key: DATABASE_STORAGE_MAX_MB
+        value: "200"
       - key: AI_ENABLED
         value: "0"
 databases:
