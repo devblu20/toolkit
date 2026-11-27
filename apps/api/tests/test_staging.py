@@ -29,6 +29,13 @@ def test_hosted_guest_requires_explicit_override_and_limits_stay_on():
     assert settings.usage_limits_enabled
 
 
+def test_explicit_hosted_guest_mode_does_not_require_smtp():
+    settings = replace(hosted(guest_testing=True, allow_hosted_guest_testing=True), smtp_host='', smtp_from='')
+    settings.validate()
+    assert settings.usage_limits_enabled
+    assert settings.guest_testing_enabled
+
+
 @pytest.mark.parametrize("field,value,name", [
     ("secret_key", "", "SECRET_KEY"), ("database_url", "", "DATABASE_URL"),
     ("storage_backend", "local", "STORAGE_BACKEND"), ("s3_bucket", "", "S3_BUCKET"),

@@ -87,7 +87,7 @@ class Settings:
                 raise ValueError("S3_BUCKET is required")
             if not self.public_web_url.startswith("https://"):
                 raise ValueError("PUBLIC_WEB_URL must be an HTTPS URL in hosted environments")
-            if not self.smtp_host or not self.smtp_from:
+            if not self.guest_testing_enabled and (not self.smtp_host or not self.smtp_from):
                 raise ValueError("SMTP_HOST and SMTP_FROM are required for hosted email links")
             if self.queue_enabled and not self.redis_url:
                 raise ValueError("REDIS_URL is required when QUEUE_ENABLED=1")
