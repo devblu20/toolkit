@@ -7,7 +7,9 @@ const limit = 10 * 1024 * 1024;
 async function upload(size) {
   const body = new FormData();
   body.append("file", new Blob([Buffer.alloc(size, 65)], { type: "application/pdf" }), "boundary.pdf");
-  const response = await fetch(`${origin}/api/files`, { method: "POST", body });
+  const password = process.env.TOOLKIT_TEST_STAGING_PASSWORD;
+  const headers = password ? { Authorization: `Basic ${Buffer.from(`staging:${password}`).toString("base64")}` } : {};
+  const response = await fetch(`${origin}/api/files`, { method: "POST", headers, body });
   return { status: response.status, contentType: response.headers.get("content-type"), body: await response.json() };
 }
 
