@@ -1,8 +1,45 @@
-# Toolkit diagnosis — Phase 1
+# Toolkit diagnosis — Phase 2 status
+
+Updated **27 November 2026** after Batch 2 and private staging preparation. Batch 3 has **not** started. No deployment has occurred. Current totals: **8 Fixed, 7 Open, 2 Deferred**. The original Phase 1 evidence below is retained as history; it is not today's test result.
+
+## Current finding status
+
+| ID | Status | Commit / disposition |
+|---|---|---|
+| D-01 | Fixed | `073af52`: multipart proxy ceiling fixed; exact 10 MiB succeeds and +1 byte returns JSON 413. Both web-origin checks rerun today. Browser file chooser also displayed a readable size error today. Real S3 remains unverified; signed-upload size checks have mocked coverage. |
+| D-02 | Open | IP pinning is not implemented. `4ef044e` disables Website Audit by default when hosted, blocks execution, and removes directory/search/history links; staging Compose pins it off in `83b818d`. Mitigation only. |
+| D-03 | Fixed | `8cdab3e`: local cleanup scheduler and accurate retention copy. Deployed cleanup remains unverified. |
+| D-04 | Fixed | `2454cc9`: startup executable readiness, unavailable page, hidden links, Docker LibreOffice Writer dependency and build smoke test. `83b818d` packages hosted services. No local LibreOffice install; container conversion remains UNVERIFIED because Docker is absent. |
+| D-05 | Open | Upload content validation pending Batch 3; no fix commit. |
+| D-06 | Open | Search accessibility pending Batch 4; no fix commit. |
+| D-07 | Open | Result handoff behavior/copy pending Batch 4; no fix commit. |
+| D-08 | Open | CSRF policy pending Batch 3; no fix commit. The staging password gate is not a CSRF fix. |
+| D-09 | Open | Provider error sanitization/output caps pending Batch 4. `4ef044e` adds AI opt-in and hosted cost/usage safeguards, not this finding's fix. |
+| D-10 | Open | Worker crash recovery/credit reconciliation pending Batch 4; no fix commit. |
+| D-11 | Fixed | `5b4deca`: pricing matches enforced utility allowance. |
+| D-12 | Fixed | `cc665f2`: explicit manifest status. |
+| D-13 | Deferred | User decision: no lint dependencies in this pass; no fix commit. |
+| D-14 | Fixed | `141301a`: smooth-scroll metadata warning corrected. Production CSS preload behavior remains a separate UNVERIFIED check. |
+| D-15 | Fixed | `e7fcb7c`: branded icon/social metadata; `4ef044e`: environment-based metadataBase. External social preview remains unverified. |
+| D-16 | Deferred | User decision: split the workbench only after all other fixes pass regression; no fix commit. |
+| D-17 | Fixed | `20fd04b`: QR guide describes real generation and saved links. |
+
+## Fresh verification and deployment preparation
+
+- D-04 commit: `2454cc9`; fresh Batch 2 evidence: `12811f9`; private staging configuration: `4ef044e`; deployment packaging: `83b818d`.
+- Latest full API run: **81 passed in 21.51s**. Typecheck and production build exited 0; build generated 27 pages. Both required web-origin tests passed again without skips. See [actual command output](VERIFICATION_2026-11-27.md).
+- Private staging integration test: unauthorized page/asset/API access returned 401; authenticated pages returned 200; Website Audit was hidden/unavailable. Hosted startup configuration and dependency-health failure cases have automated tests.
+- Live internal `/health`: HTTP 200, `{"status":"ok"}`. This checks database SELECT 1 and storage reachability while preserving the status-only API contract. Local storage is read/write/delete checked; S3 uses HeadBucket and still needs a real hosted write test.
+- Browser test: selecting a 10 MiB + 1 byte fixture displayed “Files must be 10 MB or smaller for this plan.” The user's 350,459-byte demo PDF also uploaded successfully. Its original file was unchanged and its content was not committed.
+- Hosted guest testing is off, usage limits are on, Website Audit is off, and a shared-password gate protects the Next entry point. Local guest behavior is unchanged. AI is off by default; enabling it requires provider settings/costs and a provider-side hard budget for a global spend cap.
+- [Deployment guide](PRIVATE_STAGING.md) lists service roles, enforcement locations, required variables and commands. Application inventories are `apps/web/.env.example` and `apps/api/.env.example`; Compose inputs are `infra/.env.staging.example`.
+- Both `docker compose ... config --quiet` attempts failed because **docker is not installed**. Compose validation, image build and DOCX container smoke are **UNVERIFIED**, not passed.
+
+## Original Phase 1 evidence (historical)
 
 Date: 17 November 2026. Scope: repository, local Next.js/Flask application, live tool runs, and the available browser. This is a diagnosis only; no application source or schema was changed. The pasted project context is partly dated: the six tools it calls placeholders now have working implementations and passed a local happy-path run.
 
-## Summary
+### Original summary
 
 **17 findings: 0 Blocker, 4 High, 7 Medium, 6 Low.** The TypeScript check, production web build, 65 API tests, fresh SQLite migration, and npm dependency audit passed. All 12 listed tools passed at least one live API happy path; five of six hidden PDF jobs passed. Word to PDF failed locally because LibreOffice is absent. The clearest user-facing failure is an oversized upload through the Next.js proxy returning HTTP 500 rather than the API's HTTP 413. Private hosted staging has not been verified.
 
@@ -43,7 +80,7 @@ Date: 17 November 2026. Scope: repository, local Next.js/Flask application, live
 
 The demo card data and `CardData` fields match; the home stack rendered in all three modes. Dedicated workbench files already exist for invoice, extractor, email, text, image, meeting, QR, report, website audit, and spreadsheet. The remaining workflows inside `ToolWorkbench.tsx` are PDF (`PdfWorkbenchComplete`), chat (`AiFileWorkbench` and a sample fallback), upload/file rows, side rail, progress, result handoff, and dispatch. A behavioral split should follow—not precede—regression coverage. A broad dead CSS/unused export audit and bundle-size baseline remain unverified; no source deletion is proposed from this diagnosis.
 
-## Per-tool scorecard
+## Original per-tool scorecard (17 November)
 
 `PASS` means the named dimension was exercised and passed in this environment. `FAIL` means a reproduced failure (or a demonstrated copy/semantic mismatch). `UNVERIFIED` means the requested breadth was not covered; a happy-path pass does not imply production readiness. Failure coverage is marked PASS only when meaningful negative inputs were tried for that tool. Accessibility and mobile marks are conservative because document-wide overflow checks and basic accessibility-tree inspection are not full audits.
 
@@ -78,19 +115,19 @@ The PDF download checks were performed through live API runs; the scorecard does
 | Private S3 bucket | UNVERIFIED | S3 storage and signed upload path exist (`apps/api/app/storage.py:18-45`, `apps/api/app/routes.py:268-314`); bucket policy, encryption, lifecycle, and hosted transfer not tested. |
 | SMTP / email link | UNVERIFIED | Auth routes exist; no outbound mail service was exercised. Guest mode hides sign-in locally. |
 | Worker process | UNVERIFIED | Worker entrypoint exists; no deployed worker, crash/retry, or queue recovery test. |
-| Expiry cleanup schedule | MISSING locally / UNVERIFIED hosted | `cleanup_once()` passed manually; local launcher does not schedule it (D-03). Compose has an hourly cleanup service (`infra/docker-compose.yml:71-79`), not deployed here. |
+| Expiry cleanup schedule | FIXED locally / UNVERIFIED hosted | Local launcher now starts cleanup (D-03). Staging Compose defines an hourly cleanup service; it has not been deployed. |
 | Secrets / configuration | UNVERIFIED | Hosted config rejects missing PostgreSQL/S3/SMTP and weak secret; no hosted secret manager/config audit. Do not print secrets. |
 | HTTPS / CORS / CSRF | UNVERIFIED | Cookie flags depend on environment; no TLS endpoint reviewed. Origin gap D-08 remains. |
-| Health endpoint | READY in code / UNVERIFIED hosted | API health route exists; external load balancer and dependency health behavior were not exercised. |
+| Health endpoint | VERIFIED locally / UNVERIFIED hosted | Live 200 plus automated database/storage failure checks passed on 27 November. S3 HeadBucket and load-balancer behavior remain unverified against hosted services. |
 | Logging/monitoring | UNVERIFIED | Local server output observed; no hosted aggregation, alerting, or retention verified. |
 | Backups/restore | MISSING evidence | No PostgreSQL or object-store backup and restore drill documented or run. |
 
-## Needs my approval
+## Approved scope and dependency decisions
 
 - **D-04 dependency justification (approved for hosted use):** Word-to-PDF conversion invokes LibreOffice Writer. The API image already installed the broad LibreOffice package; Batch 2 uses `libreoffice-writer` explicitly and makes the image build convert and read a DOCX before it can succeed. This keeps the local workstation free of LibreOffice. The Docker build smoke remains UNVERIFIED here because Docker is unavailable in this environment.
 - **Phase 2 is approved in batches.** Stop after each batch and wait for “continue” before the next one.
 - No proposed fix currently requires removing features, renaming routes, changing the public API contract, or changing the database schema. If a later design chooses any of those, list the exact change and obtain approval first.
-- Adding a lint dependency or installing LibreOffice in a supported runtime needs a short dependency justification before implementation. This report provides the rationale: enforce code quality (D-13) and make advertised Word-to-PDF conversion work (D-04).
+- D-13 lint is deferred by user decision; no lint dependency was added. LibreOffice is hosted-only and justified above. Gunicorn 27.0.1 was announced before adding it to the API image as the hosted WSGI server; it was not installed locally. See the deployment guide for its source and rationale.
 - Hosted staging deployment, secret-manager writes, and production-like infrastructure should be reviewed against the chosen host and credentials before execution.
 
 ## UNVERIFIED and how to verify
@@ -100,9 +137,10 @@ The PDF download checks were performed through live API runs; the scorecard does
 - AI absent/fallback behavior, prompt injection, output caps/cost accounting: run an isolated no-provider config and controlled malicious document/provider responses; do not treat current configured-provider passes as fallback passes.
 - Invoice/quote international edge cases and extractor CSV: compare generated PDFs and CSV cells with independently calculated fixtures for numbering, currencies, tax/rounding, quote-specific fields, and multi-page layout.
 - Every tool's keyboard-only use, focus states, labels, contrast, screen-reader announcements, reduced motion, touch drag, and mobile layout at all four requested widths. Home and invoice width checks above are only overflow checks. Search results and no-match state need a complete keyboard session.
-- Full route navigation/back behavior, `error.tsx`/not-found UI, bundle metrics, image layout shift, stale copy inventory, unused exports/dead CSS, and production browser console. The 18 tool routes returned HTTP 200, which does not establish each visual detail.
+- Full route navigation/back behavior, `error.tsx`/not-found UI, bundle metrics, image layout shift, unused exports/dead CSS, external social preview and production CSS preload/browser console behavior. Batch 1 completed the visible stale-copy sweep; the historical 18-route HTTP 200 check does not establish every visual detail.
 - Auth email-link single-use/expiry, Google OAuth, SMTP, hosted cookie/TLS behavior, guest-mode staging exposure, request rate limits, S3 signed uploads and cleanup, Redis/RQ crash recovery, PostgreSQL migration, backups, and restore. These require disposable hosted services and test accounts.
 - Website Audit rebinding exploit: use controlled DNS/network fixtures and an isolated outbound network; current finding is based on the two-resolution code path.
+- Docker Compose validation and image builds, including the DOCX-to-PDF build smoke: run the commands in PRIVATE_STAGING.md on a Docker-capable host. Both local attempts returned command-not-found. No container or hosted-service success is claimed.
 
 ## Recommended fix order
 
@@ -110,4 +148,4 @@ The PDF download checks were performed through live API runs; the scorecard does
 2. **Medium:** D-05 validate upload content; D-08 CSRF policy; D-09 sanitize/cap provider responses; D-10 recover stale jobs; D-06 search accessibility; D-07 result handoff wording/behavior; D-11 pricing limits.
 3. **Low:** D-12 manifest status, D-13 lint gate, D-14 scroll/preload warning, D-15 metadata, D-17 QR copy, D-16 workbench split **only after** complete regression checks.
 
-Phase 2 is proceeding in approved batches. Finding statuses and the remaining UNVERIFIED work will be reconciled after the last batch. Reproduce each defect before its fix, add automated backend coverage where applicable, and rerun typecheck, build, API tests, and the relevant live check after each logical change.
+Batch 2 and private staging preparation are complete to the verification limits above. Stop here; Batch 3 requires a new instruction. The status table at the top is authoritative. For later fixes, reproduce first, add automated backend coverage, and rerun typecheck, build, API tests and the relevant reproducing check after each logical change.
