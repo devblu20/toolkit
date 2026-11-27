@@ -289,7 +289,7 @@ def sign_upload():
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24), ready=False))
         db.commit()
         return jsonify(id=file_id, upload_url=url,
-            required_headers={"Content-Type": payload.kind, "x-amz-server-side-encryption": "AES256"}), 201
+            required_headers=storage.upload_headers(payload.kind)), 201
 
 
 @api.post("/files/<file_id>/complete")

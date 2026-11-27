@@ -39,6 +39,9 @@ def test_signed_s3_upload_enforces_declared_and_actual_file_size(client, monkeyp
         def presigned_upload(self, key, kind):
             return "https://private.example.test/signed-upload"
 
+        def upload_headers(self, kind):
+            return {"Content-Type": kind, "x-amz-server-side-encryption": "AES256"}
+
         def head_object(self, **kwargs):
             return {"ContentLength": uploaded_size}
 
