@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validateWebEnvironment } from "../apps/web/lib/staging-config.ts";
 
-const hosted = { APP_ENV: "staging", API_INTERNAL_URL: "http://api:5000", NEXT_PUBLIC_SITE_URL: "https://staging.invalid", STAGING_GATE_PASSWORD: "test-password-for-validation" };
+const hosted = { APP_ENV: "staging", API_INTERNAL_URL: "http://api:5000", NEXT_PUBLIC_SITE_URL: "https://staging.invalid", STAGING_GATE_PASSWORD: "test-password-for-validation", TOOLKIT_PROXY_SECRET: "s".repeat(40) };
 test("local web keeps existing defaults", () => assert.doesNotThrow(() => validateWebEnvironment({})));
 test("hosted web rejects each missing required setting by name", () => {
-  for (const name of ["API_INTERNAL_URL", "NEXT_PUBLIC_SITE_URL", "STAGING_GATE_PASSWORD"]) {
+  for (const name of ["API_INTERNAL_URL", "NEXT_PUBLIC_SITE_URL", "STAGING_GATE_PASSWORD", "TOOLKIT_PROXY_SECRET"]) {
     assert.throws(() => validateWebEnvironment({ ...hosted, [name]: "" }), new RegExp(name));
   }
 });

@@ -35,6 +35,7 @@ class Settings:
     in_process_jobs: bool = os.getenv("IN_PROCESS_JOBS", "0") == "1"
     in_process_cleanup: bool = os.getenv("IN_PROCESS_CLEANUP", "0") == "1"
     cleanup_trigger_token: str = os.getenv("CLEANUP_TRIGGER_TOKEN", "")
+    proxy_secret: str = os.getenv("TOOLKIT_PROXY_SECRET", "")
     environment: str = os.getenv("APP_ENV", "development")
     enforce_usage_limits: bool = os.getenv("ENFORCE_USAGE_LIMITS", "0") == "1"
     guest_testing: bool = os.getenv("TOOLKIT_GUEST_TESTING", "0") == "1"
@@ -75,6 +76,8 @@ class Settings:
             raise ValueError("APP_ENV must be development, test, staging, or production")
         if self.hosted_environment:
             environment = self.environment.capitalize()
+            if len(self.proxy_secret) < 32:
+                raise ValueError("TOOLKIT_PROXY_SECRET must be at least 32 characters in hosted environments")
             if self.guest_testing and not self.allow_hosted_guest_testing:
                 raise ValueError("TOOLKIT_GUEST_TESTING requires ALLOW_HOSTED_GUEST_TESTING=1 in hosted environments")
             if self.secret_key == "dev-only-change-before-deployment" or len(self.secret_key) < 32:

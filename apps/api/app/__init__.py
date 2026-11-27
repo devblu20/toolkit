@@ -22,6 +22,15 @@ def create_app(settings: Settings | None = None, *, start_background: bool = Tru
     app.extensions["settings"] = settings
     app.extensions["db_engine"] = engine
     app.extensions["db_sessions"] = sessions
+    @app.before_request
+    def require_web_proxy():
+        if request.path == "/health":
+            return None
+        if settings.proxy_secret and not hmac.compare_digest(
+            request.headers.get("X-Toolkit-Proxy-Secret", "").encode(), settings.proxy_secret.encode()
+        ):
+            return jsonify(error="Unauthorized"), 401
+
     app.extensions["word_to_pdf_available"] = word_converter_executable() is not None
     if not app.extensions["word_to_pdf_available"]:
         app.logger.warning("Word to PDF is unavailable in this environment: LibreOffice was not detected.")

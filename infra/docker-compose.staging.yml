@@ -10,10 +10,12 @@ services:
         NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${NEXT_PUBLIC_GOOGLE_AUTH_ENABLED:-false}
       secrets:
         - staging_gate_password
+        - toolkit_proxy_secret
     environment:
       APP_ENV: staging
       STAGING_GATE_ENABLED: "1"
       STAGING_GATE_PASSWORD: ${STAGING_GATE_PASSWORD:?Set the private gate password}
+      TOOLKIT_PROXY_SECRET: ${TOOLKIT_PROXY_SECRET:?Set the shared API proxy secret}
       API_INTERNAL_URL: http://api:5000
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set the HTTPS staging URL}
       NEXT_PUBLIC_GUEST_TESTING: "false"
@@ -40,6 +42,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Set the PostgreSQL connection URL}
       REDIS_URL: ${REDIS_URL:?Set the private Redis connection URL}
       SECRET_KEY: ${SECRET_KEY:?Set a random signing secret}
+      TOOLKIT_PROXY_SECRET: ${TOOLKIT_PROXY_SECRET:?Set the shared API proxy secret}
       PUBLIC_WEB_URL: ${NEXT_PUBLIC_SITE_URL:?Set the HTTPS staging URL}
       STORAGE_BACKEND: s3
       S3_BUCKET: ${S3_BUCKET:?Set the private bucket name}
@@ -91,3 +94,5 @@ services:
 secrets:
   staging_gate_password:
     environment: STAGING_GATE_PASSWORD
+  toolkit_proxy_secret:
+    environment: TOOLKIT_PROXY_SECRET

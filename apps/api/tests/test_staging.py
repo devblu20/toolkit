@@ -15,7 +15,7 @@ def hosted(**changes):
     return replace(Settings(), environment="staging", secret_key="x" * 40,
                    database_url="postgresql+psycopg://test.invalid/test", storage_backend="s3",
                    s3_bucket="test-bucket", public_web_url="https://staging.invalid",
-                   smtp_host="smtp.invalid", smtp_from="test@example.invalid", ai_enabled=False,
+                   smtp_host="smtp.invalid", smtp_from="test@example.invalid", ai_enabled=False, proxy_secret="s" * 40,
                    **changes)
 
 

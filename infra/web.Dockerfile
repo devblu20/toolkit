@@ -17,7 +17,9 @@ ENV APP_ENV=staging API_INTERNAL_URL=http://api:5000 \
     NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=$NEXT_PUBLIC_GOOGLE_AUTH_ENABLED
 # The password is a BuildKit secret, never a build argument or image ENV.
 RUN --mount=type=secret,id=staging_gate_password,required=true \
-    STAGING_GATE_PASSWORD="$(cat /run/secrets/staging_gate_password)" npm run build
+    --mount=type=secret,id=toolkit_proxy_secret,required=true \
+    STAGING_GATE_PASSWORD="$(cat /run/secrets/staging_gate_password)" \
+    TOOLKIT_PROXY_SECRET="$(cat /run/secrets/toolkit_proxy_secret)" npm run build
 RUN chown -R node:node /workspace/apps/web/.next
 ENV NODE_ENV=production
 USER node
