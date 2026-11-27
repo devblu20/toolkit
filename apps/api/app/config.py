@@ -18,13 +18,13 @@ def number_env(name: str, default: str, convert=float):
 @dataclass(frozen=True)
 class Settings:
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///toolkit-dev.sqlite3")
-    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    redis_url: str = os.getenv("REDIS_URL", "" if os.getenv("APP_ENV") in {"staging", "production"} else "redis://localhost:6379/0")
     secret_key: str = os.getenv("SECRET_KEY", "dev-only-change-before-deployment")
     storage_backend: str = os.getenv("STORAGE_BACKEND", "local")
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(REPO_ROOT / "apps" / "api" / ".storage")))
     storage_key: str = os.getenv("STORAGE_KEY", "")
-    s3_bucket: str = os.getenv("S3_BUCKET", "toolkit-private")
-    s3_endpoint: str | None = os.getenv("S3_ENDPOINT")
+    s3_bucket: str = os.getenv("S3_BUCKET", "" if os.getenv("APP_ENV") in {"staging", "production"} else "toolkit-private")
+    s3_endpoint: str | None = os.getenv("S3_ENDPOINT") or None
     s3_region: str = os.getenv("S3_REGION", "us-east-1")
     ai_base_url: str = os.getenv("AI_BASE_URL", "")
     ai_api_key: str = os.getenv("AI_API_KEY", "")

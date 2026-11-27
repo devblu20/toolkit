@@ -1,5 +1,9 @@
 from dataclasses import replace
 from unittest.mock import Mock
+import json
+import os
+import subprocess
+import sys
 
 import pytest
 
@@ -69,3 +73,13 @@ def test_health_database_failure(client):
     response = client.get("/health")
     assert response.status_code == 503
     assert response.json == {"status": "error"}
+
+
+def test_hosted_storage_and_queue_require_explicit_configuration():
+    env = {key: value for key, value in os.environ.items() if key not in {"S3_BUCKET", "REDIS_URL"}}
+    env.update(APP_ENV="staging", S3_ENDPOINT="")
+    result = subprocess.run([sys.executable, "-c", "from app.config import Settings; import json; s=Settings(); print(json.dumps([s.s3_bucket, s.redis_url, s.s3_endpoint]))"],
+                            env=env, capture_output=True, text=True, check=True)
+    assert json.loads(result.stdout) == ["", "", None]
+    with pytest.raises(ValueError, match="REDIS_URL"):
+        hosted(queue_enabled=True, redis_url="").validate()

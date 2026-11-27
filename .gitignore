@@ -5,6 +5,7 @@ node_modules/
 *.tsbuildinfo
 .env*
 !.env.example
+!infra/.env.staging.example
 apps/api/.venv/
 apps/api/.storage/
 apps/api/*.sqlite3

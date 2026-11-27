@@ -1,0 +1,93 @@
+# Standalone private staging file. Do not merge with the local Compose file.
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set the HTTPS staging URL}
+        NEXT_PUBLIC_AI_ENABLED: ${NEXT_PUBLIC_AI_ENABLED:-false}
+        NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${NEXT_PUBLIC_GOOGLE_AUTH_ENABLED:-false}
+      secrets:
+        - staging_gate_password
+    environment:
+      APP_ENV: staging
+      STAGING_GATE_ENABLED: "1"
+      STAGING_GATE_PASSWORD: ${STAGING_GATE_PASSWORD:?Set the private gate password}
+      API_INTERNAL_URL: http://api:5000
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set the HTTPS staging URL}
+      NEXT_PUBLIC_GUEST_TESTING: "false"
+      NEXT_PUBLIC_ENFORCE_USAGE_LIMITS: "1"
+      NEXT_PUBLIC_WEBSITE_AUDIT_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${STAGING_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: &api_build
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment: &api_env
+      APP_ENV: staging
+      TOOLKIT_GUEST_TESTING: "0"
+      ALLOW_HOSTED_GUEST_TESTING: "0"
+      ENFORCE_USAGE_LIMITS: "1"
+      WEBSITE_AUDIT_ENABLED: "0"
+      QUEUE_ENABLED: "1"
+      DATABASE_URL: ${DATABASE_URL:?Set the PostgreSQL connection URL}
+      REDIS_URL: ${REDIS_URL:?Set the private Redis connection URL}
+      SECRET_KEY: ${SECRET_KEY:?Set a random signing secret}
+      PUBLIC_WEB_URL: ${NEXT_PUBLIC_SITE_URL:?Set the HTTPS staging URL}
+      STORAGE_BACKEND: s3
+      S3_BUCKET: ${S3_BUCKET:?Set the private bucket name}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:?Set the mail server}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:?Set the sender address}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      AI_ENABLED: ${AI_ENABLED:-0}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_INPUT_USD_PER_MILLION: ${AI_INPUT_USD_PER_MILLION:-0}
+      AI_OUTPUT_USD_PER_MILLION: ${AI_OUTPUT_USD_PER_MILLION:-0}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    command: sh -c "alembic upgrade head && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 --timeout 120 'app:create_app()'"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  worker:
+    build: *api_build
+    environment: *api_env
+    command: python worker.py
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cleanup:
+    build: *api_build
+    environment: *api_env
+    command: sh -c "while true; do python cleanup.py; sleep 3600; done"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+secrets:
+  staging_gate_password:
+    environment: STAGING_GATE_PASSWORD
