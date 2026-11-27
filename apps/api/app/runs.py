@@ -30,7 +30,7 @@ def execute_run(run_id: str, sessions, settings: Settings) -> None:
         request = run.request or {}
         inputs = request.get("inputs", {})
         options = request.get("options", {})
-        storage = Storage(settings)
+        storage = Storage(settings, sessions)
         file_inputs = {}
         try:
             if run.tool == "website-audit" and not settings.website_audit_enabled:

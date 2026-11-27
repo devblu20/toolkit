@@ -42,6 +42,10 @@ def create_app(settings: Settings | None = None, *, start_background: bool = Tru
                        client_kwargs={"scope": "openid email profile"})
         app.extensions["google_oauth"] = oauth.google
     app.register_blueprint(api, url_prefix="/api")
+    from .storage import StorageFullError
+    @app.errorhandler(StorageFullError)
+    def storage_full(error):
+        return jsonify(error=str(error)), 413
 
     from .maintenance import cleanup_expired
     cleanup_lock = Lock()

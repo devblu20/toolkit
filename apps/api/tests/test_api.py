@@ -33,7 +33,7 @@ def test_signed_s3_upload_enforces_declared_and_actual_file_size(client, monkeyp
     uploaded_size = limit
 
     class FakeStorage:
-        def __init__(self, settings):
+        def __init__(self, settings, sessions=None):
             self.client = self
 
         def presigned_upload(self, key, kind):

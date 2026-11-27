@@ -251,7 +251,7 @@ def upload_file():
             return problem("File is empty", 400)
         file_id = str(uuid4())
         kind = incoming.mimetype or "application/octet-stream"
-        Storage(settings).put(file_id, data, kind)
+        Storage(settings, sessions).put(file_id, data, kind)
         db.add(StoredFile(id=file_id, user_id=user.id if user else None, anon_id=anon, ip_hash=caller,
             storage_key=file_id, name=name, size=len(data), kind=kind,
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24)))
@@ -282,7 +282,7 @@ def sign_upload():
         if payload.size > plan_for(user)["file_mb"] * 1024 * 1024:
             return problem("File exceeds your plan limit", 413)
         file_id = str(uuid4())
-        storage = Storage(settings)
+        storage = Storage(settings, sessions)
         url = storage.presigned_upload(file_id, payload.kind)
         db.add(StoredFile(id=file_id, user_id=user.id if user else None, anon_id=anon, ip_hash=caller,
             storage_key=file_id, name=secure_filename(payload.name), size=payload.size, kind=payload.kind,
@@ -302,7 +302,7 @@ def complete_upload(file_id: str):
         record = db.get(StoredFile, file_id)
         if not record or record.user_id != (user.id if user else None) or record.anon_id != anon:
             return problem("File not found", 404)
-        storage = Storage(settings)
+        storage = Storage(settings, sessions)
         head = storage.client.head_object(Bucket=settings.s3_bucket, Key=record.storage_key)
         if head["ContentLength"] != record.size:
             storage.delete(record.storage_key)
@@ -324,7 +324,7 @@ def download_file(file_id: str):
             return problem("File not found", 404)
         if record.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
             return problem("File has expired", 410)
-        storage = Storage(settings)
+        storage = Storage(settings, sessions)
         url = storage.presigned_download(record.storage_key, record.name)
         if url:
             return redirect(url, 302)
@@ -342,7 +342,7 @@ def file_pages(file_id: str):
             return problem("PDF not found", 404)
         if record.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
             return problem("File has expired", 410)
-        data = Storage(settings).get(record.storage_key)
+        data = Storage(settings, sessions).get(record.storage_key)
         if not data.startswith(b"%PDF-"):
             return problem("Invalid PDF", 400)
         import pypdfium2 as pdfium
@@ -380,7 +380,7 @@ def spreadsheet_preview(file_id: str):
             return problem("Input file not found", 404)
         if record.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
             return problem("Upload the spreadsheet again. The file has expired.", 410)
-        raw = Storage(settings).get(record.storage_key)
+        raw = Storage(settings, sessions).get(record.storage_key)
         try:
             preview = preview_workbook(load_workbook(record.name, raw), request.args.get("sheet"), request.args.get("comparison_sheet"))
         except ValueError as exc:

@@ -23,6 +23,7 @@ class Settings:
     storage_backend: str = os.getenv("STORAGE_BACKEND", "local")
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(REPO_ROOT / "apps" / "api" / ".storage")))
     storage_key: str = os.getenv("STORAGE_KEY", "")
+    database_storage_max_mb: int = number_env("DATABASE_STORAGE_MAX_MB", "200", int)
     s3_bucket: str = os.getenv("S3_BUCKET", "" if os.getenv("APP_ENV") in {"staging", "production"} else "toolkit-private")
     s3_endpoint: str | None = os.getenv("S3_ENDPOINT") or None
     s3_region: str = os.getenv("S3_REGION", "us-east-1")
@@ -75,6 +76,16 @@ class Settings:
         return self.guest_testing and (not self.hosted_environment or self.allow_hosted_guest_testing)
 
     def validate(self) -> None:
+        if self.storage_backend not in {"local", "s3", "database"}:
+            raise ValueError("STORAGE_BACKEND must be local, s3, or database")
+        if self.database_storage_max_mb <= 0:
+            raise ValueError("DATABASE_STORAGE_MAX_MB must be a positive integer")
+        if self.storage_key and self.storage_backend in {"local", "database"}:
+            from cryptography.fernet import Fernet
+            try:
+                Fernet(self.storage_key)
+            except (ValueError, TypeError):
+                raise ValueError("STORAGE_KEY must be a valid Fernet key or left unset") from None
         if self.in_process_jobs and self.queue_enabled:
             raise ValueError("IN_PROCESS_JOBS=1 requires QUEUE_ENABLED=0")
         if self.cleanup_trigger_token and len(self.cleanup_trigger_token) < 32:
@@ -91,9 +102,9 @@ class Settings:
                 raise ValueError(f"{environment} SECRET_KEY must be at least 32 characters")
             if not self.database_url.startswith("postgresql"):
                 raise ValueError(f"{environment} DATABASE_URL must use PostgreSQL")
-            if self.storage_backend != "s3":
-                raise ValueError(f"{environment} STORAGE_BACKEND must be s3")
-            if not self.s3_bucket:
+            if self.storage_backend not in {"s3", "database"}:
+                raise ValueError(f"{environment} STORAGE_BACKEND must be database or s3")
+            if self.storage_backend == "s3" and not self.s3_bucket:
                 raise ValueError("S3_BUCKET is required")
             if not self.public_web_url.startswith("https://"):
                 raise ValueError("PUBLIC_WEB_URL must be an HTTPS URL in hosted environments")
