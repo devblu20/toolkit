@@ -1,0 +1,112 @@
+# Apply only after approving the paid web service, worker, and persistent queue.
+envVarGroups:
+  - name: toolkit-production
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TOOLKIT_PROXY_SECRET
+        generateValue: true
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_REGION
+        value: auto
+      - key: QUEUE_ENABLED
+        value: "1"
+      - key: IN_PROCESS_JOBS
+        value: "0"
+      - key: IN_PROCESS_CLEANUP
+        value: "0"
+      - key: SMTP_PORT
+        value: "587"
+
+services:
+  - type: web
+    name: toolkit-production-api
+    runtime: docker
+    plan: 0.5c-512mb
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: python start_render.py
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: toolkit-production
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: AI_ENABLED
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: toolkit-production-queue
+          property: connectionString
+
+  - type: worker
+    name: toolkit-production-worker
+    runtime: docker
+    plan: 0.5c-512mb
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: python worker.py
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: toolkit-production
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: AI_ENABLED
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: toolkit-production-queue
+          property: connectionString
+
+  - type: keyvalue
+    name: toolkit-production-queue
+    region: oregon
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot

@@ -189,7 +189,10 @@ def google_login():
     oauth = current_app.extensions.get("google_oauth")
     if not oauth:
         return problem("Google sign-in is not configured", 501)
-    return oauth.authorize_redirect(url_for("api.google_callback", _external=True))
+    _, settings = services()
+    callback = (settings.public_web_url.rstrip("/") + url_for("api.google_callback")
+                if settings.hosted_environment else url_for("api.google_callback", _external=True))
+    return oauth.authorize_redirect(callback)
 
 
 @api.get("/auth/google/callback")

@@ -22,7 +22,7 @@ def main():
         return 0
     migration = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], capture_output=True, text=True)
     if migration.returncode:
-        print("Check DATABASE_URL in Render > toolkit-api > Environment and confirm toolkit-db is available, then redeploy.", file=sys.stderr)
+        print("Database migration failed. Check MIGRATION_DATABASE_URL (or DATABASE_URL) and the database revision before retrying.", file=sys.stderr)
         return 1
     print("Database migrations: OK", flush=True)
     # No preload: background threads must start inside the one worker process.

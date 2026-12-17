@@ -2,8 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const hosted = ["staging", "production"].includes(process.env.APP_ENV || "development");
-  const enabled = hosted || process.env.STAGING_GATE_ENABLED === "1";
+  const enabled = process.env.APP_ENV === "staging" || process.env.STAGING_GATE_ENABLED === "1";
   if (enabled) {
   const password = process.env.STAGING_GATE_PASSWORD;
   if (!password || password.length < 16) return new NextResponse("Staging access is not configured", { status: 503 });

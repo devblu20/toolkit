@@ -77,9 +77,7 @@ function PdfWorkbenchComplete({ tool }: { tool: ToolManifest }) {
 
   const upload = async (file: File): Promise<string> => {
     const form = new FormData(); form.append("file", file);
-    const response = await fetch("/api/files", { method: "POST", credentials: "include", body: form });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Upload failed");
+    const payload = await apiJson<{ id: string }>("/files", { method: "POST", body: form });
     return payload.id;
   };
 
@@ -182,9 +180,7 @@ function AiFileWorkbench({ tool }: { tool: ToolManifest }) {
       let id = fileId;
       if (!id) {
         const form = new FormData(); form.append("file", file);
-        const upload = await fetch("/api/files", { method: "POST", credentials: "include", body: form });
-        const data = await upload.json();
-        if (!upload.ok) throw new Error(data.error || "Upload failed");
+        const data = await apiJson<{ id: string }>("/files", { method: "POST", body: form });
         id = data.id; setFileId(id);
       }
       let response = await apiJson<ApiRun>(`/tools/${tool.slug}/run`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inputs: { file: id, question } }) });

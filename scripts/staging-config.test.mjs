@@ -17,3 +17,24 @@ test("hosted web refuses disabled gate and usage limits", () => {
   assert.throws(() => validateWebEnvironment({ ...hosted, STAGING_GATE_ENABLED: "0" }), /STAGING_GATE_ENABLED/);
   assert.throws(() => validateWebEnvironment({ ...hosted, NEXT_PUBLIC_ENFORCE_USAGE_LIMITS: "0" }), /NEXT_PUBLIC_ENFORCE_USAGE_LIMITS/);
 });
+
+const production = {
+  APP_ENV: "production",
+  API_INTERNAL_URL: "https://api.example.invalid",
+  NEXT_PUBLIC_SITE_URL: "https://web.example.invalid",
+  TOOLKIT_PROXY_SECRET: "s".repeat(40),
+  NEXT_PUBLIC_API_ENABLED: "true",
+  NEXT_PUBLIC_DIRECT_UPLOADS: "true",
+};
+
+test("production accepts hosted origins and uses the application sign-in flow", () => {
+  assert.doesNotThrow(() => validateWebEnvironment(production));
+  assert.throws(() => validateWebEnvironment({ ...production, STAGING_GATE_ENABLED: "1" }), /STAGING_GATE_PASSWORD/);
+});
+
+test("production rejects local or malformed origins and disabled uploads", () => {
+  for (const url of ["http://localhost:5000", "https://localhost:5000", "https://api.example.invalid/api", "https://api.example.invalid/"]) {
+    assert.throws(() => validateWebEnvironment({ ...production, API_INTERNAL_URL: url }), /API_INTERNAL_URL/);
+  }
+  assert.throws(() => validateWebEnvironment({ ...production, NEXT_PUBLIC_DIRECT_UPLOADS: "false" }), /NEXT_PUBLIC_DIRECT_UPLOADS/);
+});
