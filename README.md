@@ -1,3 +1,4 @@
+
 # Toolkit platform
 
 Toolkit is an all-in-one business tools platform. The repository contains a Next.js front end and a Python API. All 12 listed tools have working local processing flows, including PDFs, invoices, document and spreadsheet analysis, writing, images, meeting notes, QR links, reports, and website audits. Billing and ads are still outside this phase.
@@ -74,3 +75,5 @@ The Python suite covers file ownership, PDF processing, anonymous limits, one-ti
 - `docs/design/`: approved design direction and visual board.
 
 To add a tool page, add a manifest that follows `packages/shared/manifest.schema.json`. Set `listed: false` for a PDF sub-job shown only in the PDF switcher. A processing handler and UI are required before changing a tool from Planned to interactive.
+
+# toolkit
